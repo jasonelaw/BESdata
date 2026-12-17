@@ -1,6 +1,12 @@
-
+#' Connect to WATERSHED database
+#'
+#' @param server name of the server
+#'
+#' @returns an `odbc` package connection
+#' @export
 watershed <- function(server = "BESRPT2") {
-  connect(server,
+  connect(
+    server,
     database = "WATERSHED",
     timezone = "America/Los_Angeles",
     timezone_out = "America/Los_Angeles"
@@ -13,7 +19,8 @@ fish <- function(connection, ..., .collect = FALSE) {
     dplyr::mutate(
       effort = fished,
       was_fished = str_sub(fished, 1, 6) == "Fished",
-      any_collected = fished_none_collected == "No" & was_fished,
+      any_collected = (fished_none_collected == "No") &
+        (str_sub(fished, 1, 6) == "Fished"),
       is_clipped = clipped == "Yes",
       anomaly = anomaly == "Yes"
     ) |>
@@ -21,13 +28,15 @@ fish <- function(connection, ..., .collect = FALSE) {
       location_identifier = site_identifier,
       start_time = collection_start_date,
       end_time = collection_end_date,
-      was_fished, any_collected,
+      was_fished,
+      any_collected,
       effort,
       taxon_name,
       fish_length = fish_length_mm,
       common_name,
       field_name = field_shorthand_name,
-      is_clipped, anomaly
+      is_clipped,
+      anomaly
     )
   ret <- query_template(ret, ..., .simple = FALSE, .collect = .collect)
   if (.collect) {
@@ -55,11 +64,14 @@ avian <- function(connection, ..., .collect = FALSE) {
       radius = historical_fixed_distance_radius,
       distance = distance_meter,
       time_interval = avian_time_bracket_name,
-      species_code, common_name, number_observed,
+      species_code,
+      common_name,
+      number_observed,
       detection_code = avian_detection_code_name,
       detection_type = avian_detection_type_name,
       notes,
-      is_flock, is_juvenile
+      is_flock,
+      is_juvenile
     )
   ret <- query_template(ret, ..., .simple = FALSE, .collect = .collect)
   if (.collect) {
